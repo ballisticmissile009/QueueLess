@@ -1,0 +1,486 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.screen{display:none;padding:1.5rem 1rem}
+.screen.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem}
+.btn{display:inline-block;width:100%;padding:10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:15px;cursor:pointer;text-align:center;margin-top:8px}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.btn.primary:hover{opacity:0.88}
+.btn.danger{border-color:var(--color-border-danger);color:var(--color-text-danger)}
+.btn.danger:hover{background:var(--color-background-danger)}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+.stat-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.stat-value{font-size:26px;font-weight:500}
+.stat-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:var(--border-radius-md)}
+.badge-info{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-success{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+h2{font-size:16px;font-weight:500;margin-bottom:12px}
+p.muted{font-size:13px;color:var(--color-text-secondary);margin-bottom:1rem}
+input,select{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:14px;margin-bottom:8px}
+label{font-size:13px;color:var(--color-text-secondary);display:block;margin-bottom:3px}
+.list-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px}
+.list-item:last-child{border-bottom:none}
+.err{font-size:13px;color:var(--color-text-danger);margin-top:4px;min-height:18px}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin:1rem 0}
+.dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:transparent}
+.dot.filled{background:#1a1a2e;border-color:#1a1a2e}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:220px;margin:0 auto}
+.numpad button{padding:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:17px;cursor:pointer}
+.numpad button:hover{background:var(--color-background-secondary)}
+.tab-bar{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1rem}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--color-text-secondary)}
+.tab.active{border-bottom-color:#1a1a2e;color:var(--color-text-primary);font-weight:500}
+.setup-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px}
+.setup-row input{width:auto;max-width:130px;margin:0;text-align:right}
+.logo{font-size:18px;font-weight:500;letter-spacing:-.03em;color:#1a1a2e}
+.logo span{color:#6c63ff}
+.notif-toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:var(--border-radius-lg);font-size:13px;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+.notif-toast.show{opacity:1}
+.progress-bar-wrap{background:var(--color-background-secondary);border-radius:99px;height:8px;margin:12px 0;overflow:hidden}
+.progress-bar{height:8px;border-radius:99px;background:#6c63ff;transition:width .5s}
+.alert-green{background:var(--color-background-success);border-radius:var(--border-radius-md);padding:12px;text-align:center;color:var(--color-text-success);font-weight:500}
+.alert-warn{background:var(--color-background-warning);border-radius:var(--border-radius-md);padding:10px 12px;font-size:14px;color:var(--color-text-warning)}
+.notif-perm-bar{background:var(--color-background-info);border-radius:var(--border-radius-md);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:13px;color:var(--color-text-info)}
+.notif-perm-bar button{font-size:12px;padding:4px 10px;border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-info);cursor:pointer}
+</style>
+
+<div id="notif-toast" class="notif-toast"></div>
+
+<div id="s-setup" class="screen active">
+  <div style="text-align:center;margin-bottom:1.5rem;padding-top:1rem">
+    <div class="logo" style="font-size:26px;margin-bottom:6px">Queue<span>Less</span></div>
+    <p class="muted">Configura tu tienda para empezar</p>
+  </div>
+  <div class="card">
+    <label>Nombre de la tienda</label>
+    <input type="text" id="setup-name" placeholder="Ej. Farmacia Central" maxlength="40">
+    <label>PIN administrador (4 dígitos)</label>
+    <input type="password" id="setup-pin" placeholder="••••" maxlength="4">
+    <label>Confirmar PIN</label>
+    <input type="password" id="setup-pin2" placeholder="••••" maxlength="4">
+    <label>Tiempo estimado por cliente (minutos)</label>
+    <input type="number" id="setup-time" value="5" min="1" max="60">
+    <div class="err" id="setup-err"></div>
+    <button class="btn primary" onclick="doSetup()">Crear mi cola</button>
+  </div>
+</div>
+
+<div id="s-home" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem">
+    <div class="logo">Queue<span>Less</span></div>
+    <span style="font-size:12px;color:var(--color-text-secondary)" id="store-name-top"></span>
+  </div>
+  <div id="notif-perm-bar" class="notif-perm-bar" style="display:none">
+    <span>Activa notificaciones para saber cuándo te llaman</span>
+    <button onclick="requestNotifPerm()">Activar</button>
+  </div>
+  <div class="stat" style="margin-bottom:1rem;padding:1.25rem">
+    <div class="stat-label">Personas en espera</div>
+    <div class="stat-value" id="home-count">0</div>
+    <div class="stat-sub" id="home-wait">Sin espera ahora</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="home-bar" style="width:0%"></div></div>
+  <button class="btn primary" onclick="goJoin()">Unirse a la cola</button>
+  <button class="btn" onclick="goAdmin()">Acceso administrador</button>
+</div>
+
+<div id="s-join" class="screen">
+  <div class="logo" style="margin-bottom:1rem">Queue<span>Less</span></div>
+  <h2>Únete a la cola</h2>
+  <p class="muted">Introduce tu nombre para obtener tu turno</p>
+  <label>Tu nombre</label>
+  <input type="text" id="join-name" placeholder="Ej. María García" maxlength="40">
+  <div class="err" id="join-err"></div>
+  <button class="btn primary" onclick="joinQueue()">Obtener turno</button>
+  <button class="btn" onclick="show('s-home')">Volver</button>
+</div>
+
+<div id="s-ticket" class="screen">
+  <div class="logo" style="margin-bottom:1rem">Queue<span>Less</span></div>
+  <div id="notif-ticket-bar" style="display:none;margin-bottom:12px"></div>
+  <div style="text-align:center;padding:1rem 0">
+    <div class="badge badge-info" style="margin-bottom:12px">Tu turno</div>
+    <div style="font-size:60px;font-weight:500;line-height:1;color:#1a1a2e" id="ticket-num">–</div>
+    <p style="font-size:14px;color:var(--color-text-secondary);margin-top:6px" id="ticket-name">–</p>
+  </div>
+  <div class="grid2">
+    <div class="stat"><div class="stat-label">Posición</div><div class="stat-value" id="ticket-pos">–</div></div>
+    <div class="stat"><div class="stat-label">Espera est.</div><div class="stat-value" id="ticket-wait">–</div><div class="stat-sub">minutos</div></div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="ticket-bar" style="width:5%"></div></div>
+  <div id="called-banner" style="display:none;margin-top:1rem" class="alert-green">¡Es tu turno! Pasa al mostrador</div>
+  <button class="btn danger" style="margin-top:1rem" onclick="leaveQueue()">Abandonar cola</button>
+  <button class="btn" onclick="show('s-home')">Inicio</button>
+</div>
+
+<div id="s-pin" class="screen">
+  <div class="logo" style="text-align:center;margin-bottom:1rem">Queue<span>Less</span></div>
+  <h2 style="text-align:center">Panel administrador</h2>
+  <p class="muted" style="text-align:center">Introduce el PIN de acceso</p>
+  <div class="pin-dots" id="pin-dots">
+    <div class="dot" id="d0"></div><div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div><div class="dot" id="d3"></div>
+  </div>
+  <div class="numpad">
+    <button onclick="pinKey('1')">1</button><button onclick="pinKey('2')">2</button><button onclick="pinKey('3')">3</button>
+    <button onclick="pinKey('4')">4</button><button onclick="pinKey('5')">5</button><button onclick="pinKey('6')">6</button>
+    <button onclick="pinKey('7')">7</button><button onclick="pinKey('8')">8</button><button onclick="pinKey('9')">9</button>
+    <button onclick="pinKey('clr')" style="font-size:12px">Borrar</button>
+    <button onclick="pinKey('0')">0</button>
+    <button onclick="pinKey('ok')" style="font-size:12px">OK</button>
+  </div>
+  <div class="err" id="pin-err" style="text-align:center;margin-top:8px"></div>
+  <button class="btn" onclick="show('s-home')" style="margin-top:1rem">Volver</button>
+</div>
+
+<div id="s-admin" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="logo">Queue<span>Less</span></div>
+    <span style="font-size:12px;color:var(--color-text-secondary);cursor:pointer" onclick="show('s-home')">Cerrar sesión</span>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" onclick="adminTab('queue',this)">Cola</div>
+    <div class="tab" onclick="adminTab('stats',this)">Estadísticas</div>
+    <div class="tab" onclick="adminTab('config',this)">Configuración</div>
+  </div>
+
+  <div id="tab-queue">
+    <div class="grid2">
+      <div class="stat"><div class="stat-label">En espera</div><div class="stat-value" id="adm-waiting">0</div></div>
+      <div class="stat"><div class="stat-label">Tiempo medio</div><div class="stat-value" id="adm-avg">–</div><div class="stat-sub">min/cliente</div></div>
+    </div>
+    <div id="calling-name" style="display:none;margin:10px 0" class="alert-warn"></div>
+    <button class="btn primary" onclick="callNext()" style="margin-top:8px">Llamar siguiente cliente</button>
+    <div style="margin-top:1rem">
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:6px">Clientes en espera</p>
+      <div id="queue-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-stats" style="display:none">
+    <div class="grid2" style="margin-bottom:10px">
+      <div class="stat"><div class="stat-label">Atendidos</div><div class="stat-value" id="stat-served">0</div></div>
+      <div class="stat"><div class="stat-label">Tiempo medio</div><div class="stat-value" id="stat-avg2">–</div><div class="stat-sub">minutos</div></div>
+    </div>
+    <div class="stat" style="margin-bottom:1rem">
+      <div class="stat-label">Tiempo total de sesión</div>
+      <div class="stat-value" id="stat-total">–</div>
+      <div class="stat-sub">minutos</div>
+    </div>
+    <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:8px">Últimos tiempos registrados</p>
+    <div id="hist-list"></div>
+  </div>
+
+  <div id="tab-config" style="display:none">
+    <div class="card">
+      <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Ajustes de la tienda</p>
+      <div class="setup-row"><span>Nombre</span><input id="cfg-name" type="text" placeholder="Mi Tienda"></div>
+      <div class="setup-row"><span>Nuevo PIN</span><input id="cfg-pin" type="password" placeholder="4 dígitos" maxlength="4"></div>
+      <div class="setup-row"><span>Tiempo inicial (min)</span><input id="cfg-default-time" type="number" min="1" max="60" value="5" style="max-width:80px;text-align:right"></div>
+      <div class="setup-row" style="border:none">
+        <span>Notificaciones</span>
+        <span id="cfg-notif-status" style="font-size:12px;color:var(--color-text-secondary)">–</span>
+      </div>
+      <div class="err" id="cfg-err"></div>
+      <button class="btn primary" onclick="saveConfig()">Guardar cambios</button>
+      <button class="btn danger" onclick="resetAll()" style="margin-top:8px">Reiniciar cola</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state={config:null,queue:[],nextNum:1,calledAt:null,timings:[],served:0,totalTime:0,myTicketId:null};
+let pinBuf='';
+const SK='queueless_v1';
+
+async function loadState(){
+  try{const r=await window.storage.get(SK);if(r&&r.value)state=Object.assign(state,JSON.parse(r.value));}catch(e){}
+}
+async function save(){
+  try{await window.storage.set(SK,JSON.stringify(state));}catch(e){}
+}
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toast(msg,dur=3000){
+  const t=document.getElementById('notif-toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function sendBrowserNotif(title,body){
+  if(Notification&&Notification.permission==='granted'){
+    try{new Notification(title,{body,icon:''})}catch(e){}
+  }
+}
+
+function requestNotifPerm(){
+  if(!('Notification' in window)){toast('Tu navegador no admite notificaciones');return;}
+  Notification.requestPermission().then(p=>{
+    if(p==='granted'){
+      toast('Notificaciones activadas');
+      document.getElementById('notif-perm-bar').style.display='none';
+      updateNotifTicketBar();
+    } else {
+      toast('Permiso denegado. Actívalas desde la configuración del navegador.');
+    }
+    updateCfgNotifStatus();
+  });
+}
+
+function updateCfgNotifStatus(){
+  const el=document.getElementById('cfg-notif-status');
+  if(!('Notification' in window)){el.textContent='No disponible';}
+  else if(Notification.permission==='granted'){el.textContent='Activadas';}
+  else if(Notification.permission==='denied'){el.textContent='Bloqueadas';}
+  else{el.textContent='No activadas';}
+}
+
+function updateNotifTicketBar(){
+  const bar=document.getElementById('notif-ticket-bar');
+  if(!('Notification' in window)||Notification.permission==='granted'){bar.style.display='none';return;}
+  bar.style.display='block';
+  bar.innerHTML=`<div class="notif-perm-bar"><span>Activa notificaciones para saber cuándo te llaman</span><button onclick="requestNotifPerm()">Activar</button></div>`;
+}
+
+function avgTime(){
+  if(state.timings.length===0)return state.config?(state.config.defaultTime||5):5;
+  return state.timings.reduce((a,b)=>a+b,0)/state.timings.length;
+}
+
+function updateHomeBanner(){
+  const waiting=state.queue.filter(q=>!q.called).length;
+  document.getElementById('home-count').textContent=waiting;
+  const avg=avgTime();
+  document.getElementById('home-wait').textContent=waiting>0?'Espera estimada: ~'+Math.round(waiting*avg)+' min':'Sin espera ahora';
+  const pct=Math.min(100,waiting*10);
+  document.getElementById('home-bar').style.width=pct+'%';
+  if(state.config)document.getElementById('store-name-top').textContent=state.config.name||'';
+  const pb=document.getElementById('notif-perm-bar');
+  if('Notification' in window&&Notification.permission==='default'){pb.style.display='flex';}else{pb.style.display='none';}
+}
+
+function updateTicketView(){
+  if(!state.myTicketId)return;
+  const idx=state.queue.findIndex(q=>q.id===state.myTicketId);
+  if(idx===-1){show('s-home');return;}
+  const ticket=state.queue[idx];
+  const waiting=state.queue.filter((q,i)=>i<idx&&!q.called).length;
+  const pos=waiting+1;
+  const avg=avgTime();
+  document.getElementById('ticket-num').textContent='#'+ticket.num;
+  document.getElementById('ticket-name').textContent=ticket.name;
+  updateNotifTicketBar();
+  if(ticket.called){
+    document.getElementById('ticket-pos').textContent='¡Ya!';
+    document.getElementById('ticket-wait').textContent='0';
+    document.getElementById('called-banner').style.display='block';
+    document.getElementById('ticket-bar').style.width='100%';
+  } else {
+    document.getElementById('ticket-pos').textContent=pos;
+    document.getElementById('ticket-wait').textContent=Math.max(0,Math.round((pos-1)*avg));
+    document.getElementById('called-banner').style.display='none';
+    const maxPos=Math.max(state.queue.filter(q=>!q.called).length,1);
+    const pct=Math.round((1-((pos-1)/maxPos))*100);
+    document.getElementById('ticket-bar').style.width=Math.max(5,pct)+'%';
+  }
+}
+
+function updateAdminView(){
+  const waiting=state.queue.filter(q=>!q.called);
+  document.getElementById('adm-waiting').textContent=waiting.length;
+  const avg=avgTime();
+  document.getElementById('adm-avg').textContent=state.timings.length>0?avg.toFixed(1):'–';
+  document.getElementById('stat-served').textContent=state.served;
+  document.getElementById('stat-avg2').textContent=state.timings.length>0?avg.toFixed(1):'–';
+  document.getElementById('stat-total').textContent=state.totalTime>0?Math.round(state.totalTime):'–';
+  const listEl=document.getElementById('queue-list');
+  if(waiting.length===0){
+    listEl.innerHTML='<p style="font-size:13px;color:var(--color-text-secondary);text-align:center;padding:1rem">Cola vacía</p>';
+  } else {
+    listEl.innerHTML=waiting.map((q,i)=>{
+      const est=Math.round(i*avg);
+      return`<div class="list-item"><span><strong>#${q.num}</strong> &nbsp;${q.name}</span><span style="font-size:12px;color:var(--color-text-secondary)">~${est} min <span class="badge badge-info">pos ${i+1}</span></span></div>`;
+    }).join('');
+  }
+  const last10=state.timings.slice(-10).reverse();
+  const histEl=document.getElementById('hist-list');
+  if(last10.length===0){histEl.innerHTML='<p style="font-size:13px;color:var(--color-text-secondary)">Sin datos aún</p>';}
+  else{histEl.innerHTML=last10.map((t,i)=>`<div class="list-item"><span>Cliente ${state.served-i}</span><span class="badge badge-success">${t.toFixed(1)} min</span></div>`).join('');}
+  updateCfgNotifStatus();
+}
+
+function goJoin(){
+  document.getElementById('join-name').value='';
+  document.getElementById('join-err').textContent='';
+  show('s-join');
+}
+
+async function joinQueue(){
+  const name=document.getElementById('join-name').value.trim();
+  if(!name){document.getElementById('join-err').textContent='Por favor introduce tu nombre';return;}
+  const ticket={id:Date.now(),num:state.nextNum++,name,called:false,joinedAt:Date.now()};
+  state.queue.push(ticket);
+  state.myTicketId=ticket.id;
+  await save();
+  updateTicketView();
+  show('s-ticket');
+  updateHomeBanner();
+  toast('Turno #'+ticket.num+' asignado. Te avisaremos cuando sea tu momento.');
+}
+
+async function leaveQueue(){
+  state.queue=state.queue.filter(q=>q.id!==state.myTicketId);
+  state.myTicketId=null;
+  await save();
+  updateHomeBanner();
+  show('s-home');
+  toast('Has abandonado la cola');
+}
+
+function goAdmin(){
+  pinBuf='';updatePinDots();
+  document.getElementById('pin-err').textContent='';
+  show('s-pin');
+}
+
+function pinKey(k){
+  if(k==='clr'){pinBuf=pinBuf.slice(0,-1);}
+  else if(k==='ok'){checkPin();return;}
+  else if(pinBuf.length<4){pinBuf+=k;}
+  updatePinDots();
+  if(pinBuf.length===4)setTimeout(checkPin,200);
+}
+
+function updatePinDots(){
+  for(let i=0;i<4;i++)document.getElementById('d'+i).classList.toggle('filled',i<pinBuf.length);
+}
+
+function checkPin(){
+  if(pinBuf===state.config.pin){
+    document.getElementById('cfg-name').value=state.config.name||'';
+    document.getElementById('cfg-pin').value='';
+    document.getElementById('cfg-default-time').value=state.config.defaultTime||5;
+    adminTab('queue',document.querySelector('.tab'));
+    updateAdminView();
+    show('s-admin');
+    toast('Bienvenido al panel QueueLess');
+  } else {
+    document.getElementById('pin-err').textContent='PIN incorrecto';
+    pinBuf='';updatePinDots();
+  }
+}
+
+let prevCalledId=null;
+async function callNext(){
+  const now=Date.now();
+  if(state.calledAt!==null){
+    const elapsed=(now-state.calledAt)/60000;
+    state.timings.push(elapsed);
+    state.totalTime+=elapsed;
+    state.served++;
+  }
+  state.calledAt=now;
+  const nextIdx=state.queue.findIndex(q=>!q.called);
+  if(nextIdx===-1){
+    document.getElementById('calling-name').style.display='none';
+    toast('No hay más clientes en espera');
+    await save();updateAdminView();return;
+  }
+  state.queue[nextIdx].called=true;
+  const called=state.queue[nextIdx];
+  const banner=document.getElementById('calling-name');
+  banner.style.display='block';
+  banner.textContent='Llamando a: '+called.name+' (#'+called.num+')';
+
+  if(state.myTicketId===called.id){
+    sendBrowserNotif('QueueLess — ¡Tu turno!','Es tu momento. Pasa al mostrador.');
+    toast('¡Es el turno de '+called.name+'!',4000);
+  }
+
+  const remaining=state.queue.filter(q=>!q.called);
+  if(remaining.length>0&&remaining.length<=2){
+    const next=remaining[0];
+    if(state.myTicketId===next.id){
+      sendBrowserNotif('QueueLess — Casi tu turno','Quedan '+(remaining.length===1?'0 personas':'1 persona')+' antes que tú.');
+      toast('Preparate — pronto será tu turno',3500);
+    }
+  }
+
+  await save();updateAdminView();updateHomeBanner();
+  if(state.myTicketId)updateTicketView();
+}
+
+function adminTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else document.querySelectorAll('.tab').forEach((t,i)=>{if(['queue','stats','config'][i]===tab)t.classList.add('active')});
+  ['queue','stats','config'].forEach(t=>{document.getElementById('tab-'+t).style.display=t===tab?'block':'none';});
+  if(tab==='config')updateCfgNotifStatus();
+}
+
+async function saveConfig(){
+  const name=document.getElementById('cfg-name').value.trim();
+  const pin=document.getElementById('cfg-pin').value.trim();
+  const dt=parseInt(document.getElementById('cfg-default-time').value);
+  const err=document.getElementById('cfg-err');
+  if(!name){err.textContent='El nombre no puede estar vacío';return;}
+  if(pin&&(pin.length!==4||isNaN(pin))){err.textContent='El PIN debe ser de 4 dígitos numéricos';return;}
+  err.textContent='';
+  state.config.name=name;
+  if(pin)state.config.pin=pin;
+  if(!isNaN(dt)&&dt>0)state.config.defaultTime=dt;
+  await save();
+  document.getElementById('store-name-top').textContent=name;
+  toast('Configuración guardada');
+}
+
+async function resetAll(){
+  if(!confirm('¿Reiniciar la cola? Se eliminarán todos los turnos actuales.'))return;
+  state.queue=[];state.nextNum=1;state.calledAt=null;state.served=0;state.totalTime=0;state.timings=[];
+  await save();
+  toast('Cola reiniciada');
+  updateAdminView();updateHomeBanner();
+}
+
+async function doSetup(){
+  const name=document.getElementById('setup-name').value.trim();
+  const pin=document.getElementById('setup-pin').value.trim();
+  const pin2=document.getElementById('setup-pin2').value.trim();
+  const dt=parseInt(document.getElementById('setup-time').value);
+  const err=document.getElementById('setup-err');
+  if(!name){err.textContent='Introduce el nombre de la tienda';return;}
+  if(pin.length!==4||isNaN(pin)){err.textContent='El PIN debe ser de 4 dígitos numéricos';return;}
+  if(pin!==pin2){err.textContent='Los PINs no coinciden';return;}
+  err.textContent='';
+  state.config={name,pin,defaultTime:isNaN(dt)?5:dt};
+  await save();
+  updateHomeBanner();
+  show('s-home');
+  toast('Bienvenido a QueueLess, '+name+'!');
+}
+
+async function init(){
+  await loadState();
+  if(!state.config){show('s-setup');}
+  else{updateHomeBanner();show('s-home');}
+}
+init();
+setInterval(async()=>{
+  await loadState();
+  const active=document.querySelector('.screen.active');
+  if(!active)return;
+  if(active.id==='s-ticket')updateTicketView();
+  if(active.id==='s-home')updateHomeBanner();
+  if(active.id==='s-admin')updateAdminView();
+},4000);
+</script>
